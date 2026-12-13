@@ -1,0 +1,226 @@
+import type { Experiment } from './types';
+
+export const experiments: Experiment[] = [
+  {
+    id: 'led-circuit',
+    number: 1,
+    title: 'Simple LED Circuit',
+    objective: 'Light an LED safely from a DC supply and understand current limiting.',
+    components: ['5 V battery / supply', 'Red LED (2 V, 15 mA)', '220 Ω resistor'],
+    connections: [
+      'Connect battery positive to one lead of the 220 Ω resistor.',
+      'Connect the other resistor lead to the LED anode (long leg).',
+      'Connect the LED cathode (short leg / flat side) to battery negative.',
+    ],
+    expectedOutput: 'The LED glows steadily at about 15 mA. Measure ~2 V across the LED and ~3 V across the resistor.',
+    theory: 'An LED is a diode with a fixed forward voltage (V_f ≈ 2 V for red). Without a series resistor, current would rise without limit and destroy the LED. Ohm\'s law sizes the resistor: R = (V_s − V_f)/I.',
+    observations: 'Voltage across LED ≈ 2 V (nearly constant); current set by the resistor; brightness rises slightly with supply voltage.',
+    result: 'The LED operates at its rated current with the calculated series resistor.',
+    vivaQuestions: [
+      { q: 'Why is the series resistor necessary?', a: 'It limits current to the LED\'s rated value; an LED alone would draw destructive current.' },
+      { q: 'What happens with a 1 kΩ resistor instead?', a: 'Current drops to (5−2)/1000 = 3 mA — the LED glows dimly but safely.' },
+      { q: 'How do you calculate the resistor for a blue LED (3 V)?', a: 'R = (5 − 3)/0.015 = 133 Ω → use 150 Ω standard.' },
+    ],
+    template: {
+      source: 'led-circuit',
+      hint: 'Battery in series with a resistor and an LED (anode toward the resistor).',
+    },
+  },
+  {
+    id: 'series-resistors',
+    number: 2,
+    title: 'Series Resistor Circuit',
+    objective: 'Verify that current is common in series and voltage divides proportionally to resistance.',
+    components: ['12 V supply', '1 kΩ resistor', '2.2 kΩ resistor'],
+    connections: [
+      'Connect the supply positive to R₁ (1 kΩ).',
+      'Connect R₁\'s other end to R₂ (2.2 kΩ).',
+      'Connect R₂ back to the supply negative.',
+    ],
+    expectedOutput: 'Current ≈ 12 V/3.2 kΩ ≈ 3.75 mA everywhere; V across R₁ ≈ 3.75 V, across R₂ ≈ 8.25 V.',
+    theory: 'In series, the same current flows through each element (KCL), and KVL makes the sum of voltage drops equal the supply. Voltage divides in proportion to resistance: V₁ = V_S·R₁/(R₁+R₂).',
+    observations: 'The voltmeter reads the same current-derived drop on each resistor; the larger resistor takes the larger share.',
+    result: 'Voltage division confirmed: V₁/V₂ = R₁/R₂.',
+    vivaQuestions: [
+      { q: 'What happens to total resistance when more resistors are added in series?', a: 'It increases — series resistances simply add.' },
+      { q: 'Which resistor dissipates more power in series?', a: 'The larger one: P = I²R with the same current.' },
+    ],
+    template: {
+      source: 'series-resistors',
+      hint: 'Battery and two resistors all in series, forming one loop.',
+    },
+  },
+  {
+    id: 'parallel-resistors',
+    number: 3,
+    title: 'Parallel Resistor Circuit',
+    objective: 'Verify that voltage is common in parallel and currents divide inversely with resistance.',
+    components: ['9 V supply', '1 kΩ resistor', '1 kΩ resistor'],
+    connections: [
+      'Connect both resistors from the supply positive node.',
+      'Connect their other ends together to the supply negative.',
+    ],
+    expectedOutput: 'Each branch carries 9 mA; the supply delivers 18 mA total; equivalent resistance is 500 Ω.',
+    theory: 'In parallel, all branches share the same voltage (KVL), and KCL makes the supply current the sum of branch currents. Equivalent resistance obeys 1/R_T = 1/R₁ + 1/R₂.',
+    observations: 'Each branch current equals V/R_branch regardless of the other branch; total current is their sum.',
+    result: 'Current division confirmed; R_T = 500 Ω for two 1 kΩ in parallel.',
+    vivaQuestions: [
+      { q: 'Why is parallel resistance always less than the smallest branch?', a: 'Each branch provides an additional current path, increasing total conductance.' },
+      { q: 'What is the product-over-sum rule?', a: 'For two resistors: R_T = R₁R₂/(R₁+R₂).' },
+    ],
+    template: {
+      source: 'parallel-resistors',
+      hint: 'Two resistors side by side, both ends connected together, across the battery.',
+    },
+  },
+  {
+    id: 'voltage-divider',
+    number: 8,
+    title: 'Voltage Divider',
+    objective: 'Produce a predictable fraction of the supply voltage and study loading effects.',
+    components: ['9 V supply', '10 kΩ resistor', '4.7 kΩ resistor'],
+    connections: [
+      'Connect 10 kΩ (R₁) from supply positive to an output node.',
+      'Connect 4.7 kΩ (R₂) from the output node to ground.',
+      'Measure output at the junction.',
+    ],
+    expectedOutput: 'V_out = 9 × 4.7/14.7 ≈ 2.88 V with no load.',
+    theory: 'The divider output is V_in·R₂/(R₁+R₂) only when the load draws negligible current compared with the divider current. A heavy load (comparable to R₂) pulls the output down.',
+    observations: 'With a 100 kΩ load the reading barely changes; with a 4.7 kΩ load it drops significantly — the loading effect.',
+    result: 'Divider output follows the ratio until loading becomes significant (rule: load ≥ 10×R₂).',
+    vivaQuestions: [
+      { q: 'Why does the reading change with load?', a: 'The load resistance parallels R₂, reducing the effective lower resistance and thus the output.' },
+      { q: 'How do you reduce loading error?', a: 'Use much smaller divider resistors (more current) or buffer the output with an op-amp follower.' },
+    ],
+    template: {
+      source: 'voltage-divider',
+      hint: 'Two resistors in series across the battery; tap the midpoint.',
+    },
+  },
+  {
+    id: 'rc-charging',
+    number: 5,
+    title: 'RC Charging and Discharging',
+    objective: 'Observe the exponential charge curve and measure the time constant.',
+    components: ['5 V supply (square wave)', '10 kΩ resistor', '100 µF capacitor', 'Oscilloscope'],
+    connections: [
+      'Feed a 0–5 V square wave through the 10 kΩ resistor into the capacitor.',
+      'Capacitor\'s other lead to ground.',
+      'Scope the capacitor voltage (and the resistor voltage for current).',
+    ],
+    expectedOutput: 'The capacitor voltage rises exponentially to 5 V with τ = RC = 1 s, reaching 63% in 1 s and ~99% in 5 s.',
+    theory: 'Charging: v_C(t) = V(1 − e^(−t/RC)). The resistor voltage (proportional to current) peaks at the instant of switching and decays exponentially. Discharging reverses the curve.',
+    observations: 'Each time constant adds 63.2% of the remaining gap; the current spike at switch-on decays with the same τ.',
+    result: 'Measured 63% point matches τ = RC = 1 s.',
+    vivaQuestions: [
+      { q: 'What is the time constant and what does it mean physically?', a: 'τ = RC: the time to reach 63.2% of a step change, or to fall to 36.8% when discharging.' },
+      { q: 'When is the capacitor "fully" charged?', a: 'Practically after 5τ (99.3%); theoretically never exactly.' },
+    ],
+    template: {
+      source: 'rc-charging',
+      hint: 'Square-wave source into a series R feeding a C to ground; scope across C.',
+    },
+  },
+  {
+    id: 'half-wave-rectifier',
+    number: 9,
+    title: 'Half-Wave Rectifier',
+    objective: 'Convert AC to pulsating DC using a single diode and observe the output waveform.',
+    components: ['AC source (12 V peak, 50 Hz)', '1N4007 diode', '1 kΩ load resistor', 'Oscilloscope'],
+    connections: [
+      'Connect the AC source to the diode anode.',
+      'Diode cathode to the load resistor.',
+      'Load resistor back to the source\'s other terminal.',
+      'Scope across the load.',
+    ],
+    expectedOutput: 'Output shows only positive half-cycles: peaks of about 11.3 V (12 − 0.7 diode drop), zero during negative half-cycles. Average ≈ V_peak/π.',
+    theory: 'The diode conducts only when its anode is positive. Half the input cycles are blocked, so average output is V_m/π ≈ 0.318 V_m and ripple frequency equals the input frequency.',
+    observations: 'Output frequency = input frequency; gaps between pulses; diode drop visible as a slightly lower peak.',
+    result: 'AC converted to unidirectional (pulsating) DC at 50 Hz ripple.',
+    vivaQuestions: [
+      { q: 'Why is the peak less than the input peak?', a: 'The diode\'s ~0.7 V forward drop subtracts from each positive peak.' },
+      { q: 'Compare with a full-wave rectifier.', a: 'Full-wave uses both halves: double the ripple frequency (100 Hz), higher average output, easier filtering.' },
+    ],
+    template: {
+      source: 'half-wave-rectifier',
+      hint: 'AC source → diode → resistor back to source; scope across the resistor.',
+    },
+  },
+  {
+    id: 'bridge-rectifier',
+    number: 11,
+    title: 'Bridge Rectifier',
+    objective: 'Rectify both halves of the AC waveform with four diodes and compare with half-wave.',
+    components: ['AC source (12 V peak, 50 Hz)', '4 × 1N4007 diodes', '1 kΩ load', 'Oscilloscope'],
+    connections: [
+      'Arrange four diodes in a bridge: AC in at two junctions, DC out at the other two.',
+      'Load resistor across the DC output terminals.',
+      'Scope across the load.',
+    ],
+    expectedOutput: 'Both half-cycles appear as positive humps at 100 Hz ripple; peaks ≈ V_m − 1.4 V (two diode drops); average ≈ 2V_m/π.',
+    theory: 'On each half-cycle, two of the four diodes conduct, always steering current in the same direction through the load. Ripple frequency doubles, making filtering easier.',
+    observations: 'No zero gaps; ripple at 100 Hz; two-diode drop on every peak.',
+    result: 'Full-wave rectification with 100 Hz ripple and higher average output than half-wave.',
+    vivaQuestions: [
+      { q: 'How many diode drops occur per conducting path?', a: 'Two (0.7 V each), so peaks lose 1.4 V.' },
+      { q: 'What is the ripple frequency?', a: 'Twice the input frequency (100 Hz for 50 Hz mains).' },
+    ],
+    template: {
+      source: 'bridge-rectifier',
+      hint: 'Four diodes in a ring; AC across one diagonal, load across the other.',
+    },
+  },
+  {
+    id: 'zener-regulator',
+    number: 12,
+    title: 'Zener Diode Voltage Regulator',
+    objective: 'Hold a near-constant output voltage from a varying supply using a Zener in breakdown.',
+    components: ['Variable DC supply (9–15 V)', '470 Ω series resistor', '5.1 V Zener diode', '10 kΩ load'],
+    connections: [
+      'Series resistor from supply positive to the output node.',
+      'Zener cathode to the output node, anode to ground (reverse biased).',
+      'Load from output node to ground.',
+    ],
+    expectedOutput: 'Output stays ≈ 5.1 V while input swings 9–15 V (Zener current varies to absorb the change).',
+    theory: 'In reverse breakdown the Zener voltage is nearly independent of current. The series resistor sets the total current; the Zener shunts whatever the load does not take, holding the node near V_Z.',
+    observations: 'Output ripple and variation are small; Zener current grows as input rises; efficiency falls (shunt regulator).',
+    result: 'A simple shunt regulator holding ~5.1 V across a varying supply.',
+    vivaQuestions: [
+      { q: 'Why the series resistor?', a: 'It limits Zener current; without it, breakdown current would be unlimited and destroy the diode.' },
+      { q: 'What is the main disadvantage?', a: 'Poor efficiency — the Zener constantly burns power, and load regulation is modest compared with an LDO.' },
+    ],
+    template: {
+      source: 'zener-regulator',
+      hint: 'Battery → resistor → node with Zener (cathode up) and load to ground.',
+    },
+  },
+  {
+    id: 'transistor-switch',
+    number: 14,
+    title: 'Transistor as a Switch',
+    objective: 'Drive a load with a small base current, switching between cutoff and saturation.',
+    components: ['5 V control signal', '12 V load supply', 'BC547 (or 2N2222) NPN', '1 kΩ base resistor', 'LED + 470 Ω (load)', 'Flyback diode if inductive'],
+    connections: [
+      'Control signal through 1 kΩ into the base.',
+      'Emitter to ground.',
+      'Load from +12 V to collector.',
+      '(For a relay load, add a flyback diode across the coil.)',
+    ],
+    expectedOutput: 'With control HIGH (~5 V): base current ≈ (5−0.7)/1k ≈ 4.3 mA, transistor saturates (V_CE ≈ 0.2 V), load fully on. Control LOW: transistor cutoff, load off.',
+    theory: 'A BJT driven between cutoff and saturation acts as a closed/open switch. Design base current as I_C/10 (forced β = 10) to guarantee deep saturation across device spread.',
+    observations: 'V_CE collapses to ~0.2 V when on; the load sees nearly the full 12 V. Switching is clean with no intermediate state.',
+    result: 'A small control current switches a much larger load current — transistor amplification used for switching.',
+    vivaQuestions: [
+      { q: 'Why force β = 10 instead of the datasheet β = 200?', a: 'Datasheet β applies in active mode; deep saturation needs far more base drive to keep V_CE low across devices and temperature.' },
+      { q: 'Why the flyback diode for a relay?', a: 'The coil\'s inductance generates a voltage spike when switched off; the diode clamps it, protecting the transistor.' },
+    ],
+    template: {
+      source: 'transistor-switch',
+      hint: 'GPIO → base resistor → NPN; load from supply to collector.',
+    },
+  },
+];
+
+export function getExperiment(id: string): Experiment | undefined {
+  return experiments.find((e) => e.id === id);
+}
